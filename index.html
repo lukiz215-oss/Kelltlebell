@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kettlebell-Zirkel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday training tool, loud only where it counts: the seconds
+   IDEA a set of competition kettlebells and their colour code: 16 kg yellow = work, 12 kg blue = switch, 8 kg pink = get ready
+   PICTURE one large kettlebell whose bell drains as the round runs, the seconds in its belly
+   COLOUR pure white ground, cast-iron ink, competition yellow, blue and pink
+   TYPE Barlow Condensed for numbers and titles, Barlow for text
+   LAYOUT laptop: bell left, controls right; phone: title, bell, controls; catalogue as one list below the slot bar */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131416);--ink:light-dark(#17181a,#f4f4f2);--mute:light-dark(#5b5f66,#a6aab0);--line:light-dark(#dfe2e6,#33353a);--iron:light-dark(#eef0f3,#24262a);--handle:light-dark(#2b2d31,#62666d);--work:#ffc414;--sw:light-dark(#1d5fe0,#4d87f6);--prep:light-dark(#de347f,#f0609e);--ph:var(--work);--on:#17181a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sw);outline-offset:2px}
+.app{max-width:1120px;margin:0 auto;padding:16px max(16px,4vw) 28px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:clamp(10px,2.5vw,28px)}
+.top h1{font-size:clamp(32px,5vw,46px)}
+.running .top h1{font-size:clamp(26px,4vw,40px);padding-top:6px}
+.top p{margin:4px 0 0;color:var(--mute);max-width:46ch}
+.tr{display:flex;align-items:center;gap:10px;flex:none}
+.snd{display:block;width:44px;height:44px}
+.ghost{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 18px;min-height:44px;font-weight:600;white-space:nowrap}
+.ghost.warn{border-color:var(--prep);color:var(--prep)}
+.sndhint{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--sw) 13%,var(--bg));border:1.5px solid color-mix(in srgb,var(--sw) 45%,var(--bg));font-weight:500}
+.sndhint svg{flex:none;width:22px;height:22px;fill:var(--sw)}
+</style>
+<header class="top">
+  <div>
+    <h1>Kettlebell-Zirkel</h1>
+    <p id="sub">Jede Übung eine Runde, kurz umgreifen, weiter. Der Coach sagt dir alles an.</p>
+  </div>
+  <div class="tr"><span class="snd" id="snd" hidden></span><button class="ghost" id="stop" hidden>Beenden</button></div>
+</header>
+<p class="sndhint" id="sndhint" hidden><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM18.8 5.7a9 9 0 0 1 0 12.6l-1.4-1.4a7 7 0 0 0 0-9.8z"/></svg>Tippe oben rechts auf den Lautsprecher, dann hörst du den Coach.</p>
+
+<main class="grid" id="main">
+<style>
+.grid{display:grid;gap:clamp(12px,3vw,48px);align-items:center}
+@media(min-width:780px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.bellbox{display:flex;flex-direction:column;align-items:center}
+.meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;font-weight:500;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:600}
+.chip{background:var(--ph);color:var(--on);font-weight:600;border-radius:999px;padding:4px 14px;transition:background .3s}
+#kb{display:block;width:100%;height:auto;max-height:min(34svh,470px);margin-top:6px}
+@media(min-width:780px){#kb{max-height:min(58svh,470px)}}
+.running #kb{max-height:min(38svh,500px)}
+@media(min-width:780px){.running #kb{max-height:min(62svh,540px)}}
+.kbn{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ink);font-variant-numeric:tabular-nums}
+.kbu{font-family:Barlow,sans-serif;font-weight:600;font-size:15px;text-anchor:middle;fill:var(--mute)}
+.on{fill:var(--on)}
+.paused #fill{opacity:.55}
+.cap{margin:4px 0 0;color:var(--mute);text-align:center;max-width:40ch}
+</style>
+<section class="bellbox">
+  <div class="meta"><span class="chip" id="phase">Gesamtdauer</span><span id="pos"></span></div>
+  <svg id="kb" viewBox="0 0 240 262" role="img" aria-label="Kettlebell als Zeitanzeige">
+    <defs>
+      <clipPath id="bc"><path d="M78.3 240A92 92 0 1 1 161.7 240Z"/></clipPath>
+      <clipPath id="fc"><rect id="fcr" x="0" y="66" width="240" height="176"/></clipPath>
+    </defs>
+    <ellipse cx="120" cy="247" rx="66" ry="8" fill="var(--ink)" opacity=".1"/>
+    <path d="M82 106C68 66 74 24 120 24S172 66 158 106" fill="none" stroke="var(--handle)" stroke-width="21" stroke-linecap="round"/>
+    <path d="M84 86C76 58 84 32 112 28" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="4" stroke-linecap="round"/>
+    <g clip-path="url(#bc)">
+      <rect width="240" height="262" fill="var(--iron)"/>
+      <rect id="fill" x="0" y="66" width="240" height="176" fill="var(--ph)"/>
+      <path fill="#000" fill-opacity=".08" fill-rule="evenodd" d="M0 0H240V262H0Z M14 147a96 96 0 1 0 192 0a96 96 0 1 0-192 0Z"/>
+      <path d="M58 132A66 66 0 0 1 106 80" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <path d="M78.3 240A92 92 0 1 1 161.7 240Z" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+    <text id="t1" class="kbn" x="120" y="160">15:52</text>
+    <text id="u1" class="kbu" x="120" y="207">Minuten gesamt</text>
+    <g clip-path="url(#fc)">
+      <text id="t2" class="kbn on" x="120" y="160">15:52</text>
+      <text id="u2" class="kbu on" x="120" y="207">Minuten gesamt</text>
+    </g>
+  </svg>
+  <p class="cap" id="cap"></p>
+</section>
+
+<section id="setup">
+<style>
+.step{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.step .l{font-weight:600;font-size:19px;line-height:1.2}
+.step small{display:block;color:var(--mute);font-weight:400;font-size:14px;margin-top:2px}
+.ctr{display:flex;align-items:center;gap:4px}
+.ctr button{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);font-size:28px;line-height:1;display:grid;place-items:center}
+.ctr button:active{background:var(--iron)}
+.ctr output{font:700 42px/1 "Barlow Condensed",sans-serif;width:2.1ch;text-align:center;font-variant-numeric:tabular-nums}
+.catbtn{flex:none;border:0;background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600;white-space:nowrap}
+details{border-bottom:1px solid var(--line)}
+summary{padding:14px 0;font-weight:600;font-size:17px;cursor:pointer;min-height:48px}
+summary span{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding-bottom:16px}
+input[type=number],.names input,select{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px}
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:14px}
+.f label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px;line-height:1.3}
+.unit{position:relative}
+.unit input{padding-right:30px}
+.unit::after{content:"s";position:absolute;right:12px;top:50%;translate:0 -50%;color:var(--mute);pointer-events:none}
+.vrow{display:flex;gap:8px}
+.vrow select{flex:1}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.tg{display:flex;flex-wrap:wrap;gap:8px 24px;padding:12px 0 16px}
+.tg label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}
+.tg input{width:22px;height:22px;accent-color:var(--sw)}
+.go{width:100%;margin-top:20px;min-height:62px;border:0;border-radius:16px;background:var(--work);color:#17181a;font:700 27px/1 "Barlow Condensed",sans-serif;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14)}
+.go:active{transform:translateY(1px)}
+.vstat{margin:10px 0 0;text-align:center;font-size:14px;color:var(--mute)}
+</style>
+  <div class="step">
+    <div class="l">Übungen<small>pro Satz, je eine Runde</small></div>
+    <div class="ctr"><button data-k="ex" data-d="-1" aria-label="Eine Übung weniger">−</button><output id="exv">5</output><button data-k="ex" data-d="1" aria-label="Eine Übung mehr">+</button></div>
+  </div>
+  <div class="step">
+    <div class="l">Sätze<small>so oft läuft der ganze Zirkel</small></div>
+    <div class="ctr"><button data-k="sets" data-d="-1" aria-label="Ein Satz weniger">−</button><output id="setv">3</output><button data-k="sets" data-d="1" aria-label="Ein Satz mehr">+</button></div>
+  </div>
+  <div class="step">
+    <div class="l">Deine Übungen<small id="pickTxt"></small></div>
+    <button class="catbtn" id="openCat">Katalog</button>
+  </div>
+  <details>
+    <summary>Namen selbst eintragen</summary>
+    <div class="names" id="names"></div>
+  </details>
+  <details>
+    <summary>Zeiten und Coach</summary>
+    <div class="times">
+      <div class="f"><label for="work">Runde pro Übung</label><div class="unit"><input id="work" type="number" inputmode="numeric" min="10" max="600" step="5"></div></div>
+      <div class="f"><label for="sw">Wechsel zum Umgreifen</label><div class="unit"><input id="sw" type="number" inputmode="numeric" min="0" max="60"></div></div>
+      <div class="f"><label for="prep">Vorlauf vor dem Start</label><div class="unit"><input id="prep" type="number" inputmode="numeric" min="0" max="60"></div></div>
+      <div class="f"><label for="rest">Pause nach jedem Satz (0 = normaler Wechsel)</label><div class="unit"><input id="rest" type="number" inputmode="numeric" min="0" max="300" step="5"></div></div>
+    </div>
+    <div class="f">
+      <label for="voice">Stimme des Coachs</label>
+      <div class="vrow"><select id="voice"></select><button class="ghost" id="test">Testen</button></div>
+      <p class="hint" id="vhint"></p>
+    </div>
+    <div class="tg">
+      <label><input type="checkbox" id="speak"> Sprachansagen</label>
+      <label><input type="checkbox" id="duck"> Musik bei Ansagen leiser</label>
+      <label><input type="checkbox" id="beep"> Signaltöne</label>
+    </div>
+  </details>
+  <button class="go" id="start">Training starten</button>
+  <p class="vstat" id="vstat">Coach-Stimme wird geladen …</p>
+</section>
+
+<section id="run" hidden>
+<style>
+.now{font-size:clamp(36px,6vw,56px);text-wrap:balance}
+.next{color:var(--mute);margin:8px 0 0;font-size:18px}
+.next b{color:var(--ink);font-weight:600}
+.tip{margin:6px 0 0;font-size:16px;color:var(--ink)}
+.tip:empty{display:none}
+.tip::before{content:"Technik: ";color:var(--mute)}
+.say{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;min-height:1.5em;font-weight:500}
+.say svg{flex:none;width:20px;height:20px;margin-top:2px;fill:var(--sw)}
+.say:has(span:empty) svg{visibility:hidden}
+.ctl{display:flex;justify-content:center;align-items:center;gap:20px;margin:20px 0}
+@media(min-width:780px){.ctl{justify-content:flex-start}}
+.ctl button{display:grid;place-items:center;border-radius:50%}
+.big{width:88px;height:88px;border:0;background:var(--ink);color:var(--bg)}
+.sm{width:60px;height:60px;border:1.5px solid var(--line);background:var(--bg)}
+.ctl svg{width:30px;height:30px;fill:currentColor}
+.big svg{width:38px;height:38px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.tot .num{font-size:28px;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:var(--iron);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--ink)}
+.rows{margin-top:18px;display:grid;gap:7px}
+.row{display:grid;grid-template-columns:4.4em minmax(0,1fr);align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.cells{display:flex;gap:4px}
+.cells i{flex:1;height:16px;border-radius:4px;background:var(--iron)}
+.cells i.d{background:var(--work)}
+.cells i.c{background:linear-gradient(90deg,var(--work) var(--p,0%),var(--iron) 0);box-shadow:0 0 0 2px var(--ink)}
+.again{display:grid;gap:10px;margin-top:22px}
+</style>
+  <h2 class="now" id="now">Übung 1</h2>
+  <p class="next" id="next"></p>
+  <p class="tip" id="tip"></p>
+  <p class="say" aria-live="polite"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2z"/></svg><span id="sayt"></span></p>
+  <div class="ctl" id="ctl">
+    <button class="sm" id="back" aria-label="Zurück zur letzten Übung"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5.5v13L9.5 12z"/></svg></button>
+    <button class="big" id="pp" aria-label="Pause"><svg viewBox="0 0 24 24" id="ppi"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg></button>
+    <button class="sm" id="skip" aria-label="Zur nächsten Phase springen"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM5 5.5v13l9.5-6.5z"/></svg></button>
+  </div>
+  <div class="tot"><span>Gesamt</span><span><span class="num" id="totv">0:00</span> übrig</span></div>
+  <div class="bar"><i id="totb"></i></div>
+  <div class="rows" id="rows"></div>
+  <div class="again" id="done" hidden>
+    <button class="go" id="again">Nochmal starten</button>
+    <button class="ghost" id="edit">Einstellungen ändern</button>
+  </div>
+</section>
+</main>
+
+<section id="cat" hidden>
+<style>
+.cathead h2{font-size:clamp(28px,4vw,36px)}
+.sb{display:flex;gap:8px;flex:none}
+.done2{border:0;background:var(--work);color:#17181a;border-radius:999px;padding:8px 20px;min-height:40px;font:700 20px/1 "Barlow Condensed",sans-serif}
+.slots{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);margin-top:10px}
+.sl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0;font-weight:500}
+.sl .ghost{min-height:38px;padding:6px 14px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.slot{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 4px 4px 12px;background:var(--work);color:#17181a;font-weight:600;font-size:15px}
+.slot button{width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.12);color:#17181a;font-size:18px;line-height:1}
+.slot.free{background:none;border:1.5px dashed var(--line);color:var(--mute);font-weight:500;padding:4px 12px;min-height:38px}
+.filt{display:flex;gap:6px;overflow-x:auto;padding:12px 0 14px;scrollbar-width:none}
+.filt button{flex:none;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:500}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:12px;align-items:start}
+@media(min-width:780px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px 4px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.card h3{font-size:26px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.tags span{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.add{flex:none;min-height:44px;border-radius:999px;border:1.5px solid var(--ink);background:var(--bg);font-weight:600;padding:8px 16px}
+.add.in{background:var(--work);border-color:var(--work);color:#17181a}
+.add:disabled{opacity:.4;cursor:not-allowed}
+.card .d{margin:10px 0 0}
+.card details{border:0}
+.card summary{font-size:16px;color:var(--sw);min-height:44px;padding:10px 0}
+.card ol,.card ul{margin:4px 0 10px;padding-left:1.25em}
+.card li{margin:3px 0}
+.h4{margin:8px 0 0;font-weight:600}
+.mu,.t8{margin:6px 0}
+.t8{background:color-mix(in srgb,var(--prep) 10%,var(--bg));border-radius:10px;padding:8px 12px}
+.vid{position:relative;aspect-ratio:16/9;background:var(--iron);border-radius:12px;overflow:hidden;display:grid;place-items:center;margin-top:10px}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{display:flex;align-items:center;gap:10px;border:0;background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 20px 10px 14px;min-height:48px;font-weight:600}
+.play svg{width:22px;height:22px;fill:currentColor}
+.vno{margin:0;padding:16px;text-align:center;color:var(--mute)}
+.yt{display:inline-block;margin:8px 0 12px;color:var(--sw);font-weight:500;min-height:44px;padding-top:10px}
+.credit{color:var(--mute);font-size:14px;margin:18px 0 0}
+</style>
+  <div class="cathead"><h2>Übungskatalog</h2></div>
+  <div class="slots">
+    <p class="sl"><span><b id="slotN">0 von 5</b> Plätzen belegt</span><span class="sb"><button class="ghost" id="addSlot">Platz dazu</button><button class="done2" id="closeCat">Fertig</button></span></p>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="filt" id="filt" role="group" aria-label="Nach Bereich filtern"></div>
+  <div class="list" id="list"></div>
+  <p class="credit">Die Videos stammen von verschiedenen Trainern auf YouTube und laden erst, wenn du auf „Video laden“ tippst.</p>
+</section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={ex:5,sets:3,work:60,sw:3,prep:10,rest:0,names:[],voice:'',speak:true,beep:true,duck:true};
+let S={...DEF};
+try{const j=JSON.parse(localStorage.getItem('kbz1')||'null');if(j&&typeof j==='object')S={...DEF,...j}}catch(e){}
+if(typeof S.voice!=='string')S.voice='';
+if(!Array.isArray(S.names))S.names=[];
+const save=()=>{try{localStorage.setItem('kbz1',JSON.stringify(S))}catch(e){}};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const fmt=s=>{s=Math.max(0,Math.ceil(s-.001));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nm=e=>((S.names[e-1]||'').trim()||'Übung '+e);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const up=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const norm=()=>{for(let i=0;i<S.ex;i++)if(typeof S.names[i]!=='string')S.names[i]=''};
+const used=()=>{norm();return S.names.slice(0,S.ex).map(x=>x.trim())};
+const GO=["Los geht's!","Und los!","Los, volle Power!","Auf geht's, gib Gas!","Go, go, go!"];
+const HALF=["Halbzeit! Bleib dran!","Halbzeit, stark! Saubere Technik!","Die Hälfte ist geschafft. Weiter atmen!","Halbzeit! Du machst das richtig gut!"];
+
+/* exercise catalogue */
+const CAT=[
+{id:'swing',n:'Kettlebell Swing',cat:'Ganzkörper',lvl:'Einsteiger',m:'Po, hintere Oberschenkel, Rumpf',d:'Explosive Hüftstreckung: Die Hüfte schwingt die Kugel, nicht die Arme.',how:['Füße etwas breiter als hüftbreit, Kettlebell eine Fußlänge vor dir.','Hüfte nach hinten schieben, Rücken lang, Kugel hoch zwischen die Beine ziehen.','Hüfte explosiv nach vorn strecken, Po und Bauch fest: Die Kugel schwebt bis Brusthöhe.','Kugel fallen lassen und erst kurz vor dem Bauch wieder in die Hüfte schieben.'],cues:['Hüfte explosiv strecken','Arme bleiben locker wie Seile','Oben kurz stehen wie ein Brett'],err:['Kniebeuge statt Hüftbeuge','Mit den Armen ziehen oder oben ins Hohlkreuz gehen'],t8:'Oben maximale Spannung halten oder einarmig schwingen, dann fordert das leichte Gewicht mehr.',v:'bDCeXbMJVNs'},
+{id:'swing1',n:'Einarmiger Swing',cat:'Ganzkörper',lvl:'Mittel',side:'Seite',m:'Po, hintere Oberschenkel, seitlicher Rumpf, Griff',d:'Wie der Swing, nur einarmig. Der Rumpf muss verhindern, dass du dich mitdrehst.',how:['Griff mittig mit einer Hand, die freie Hand bleibt seitlich oder begleitet.','Hüfte nach hinten, Kugel hoch zwischen die Beine ziehen.','Hüfte explosiv strecken, beide Schultern zeigen weiter nach vorn.','Zur Halbzeit die Hand wechseln.'],cues:['Schultern bleiben gerade','Schulter weg vom Ohr','Die Hüfte macht die Arbeit'],err:['Oberkörper dreht mit','Schulter zieht nach oben'],t8:'Passt sehr gut zu 8 kg, einarmig wird das leichte Gewicht deutlich fordernder.',v:'5i_xp1vtkc4'},
+{id:'goblet',n:'Goblet Squat',cat:'Beine',lvl:'Einsteiger',m:'Oberschenkel, Po, Rumpf',d:'Kniebeuge mit der Kettlebell vor der Brust, für Beinkraft und Hüftbeweglichkeit.',how:['Kettlebell an den Hörnern vor der Brust, Ellbogen zeigen nach unten.','Füße schulterbreit, Zehen leicht nach außen.','Zwischen die Fersen tief absenken, Ellbogen innen an den Knien vorbei.','Über die ganze Sohle kraftvoll hochdrücken.'],cues:['Brust stolz, Blick nach vorn','Knie schieben nach außen','Unten kurz halten und die Hüfte öffnen'],err:['Fersen heben ab','Knie fallen nach innen'],t8:'Langsam absenken (3 Sekunden) und unten 2 Sekunden halten.',v:'aNDUbH_Uv4g'},
+{id:'deadlift',n:'Kreuzheben',cat:'Hüfte',lvl:'Einsteiger',m:'Po, hintere Oberschenkel, unterer Rücken',d:'Die Grundbewegung für Swing und Clean: Gewicht sicher aus der Hüfte heben.',how:['Kettlebell zwischen den Füßen, auf Höhe der Fußmitte.','Hüfte nach hinten schieben, bis die Hände den Griff erreichen, Rücken lang.','Griff fest, Schultern weg von den Ohren, Bauch anspannen.','Hüfte nach vorn bringen, aufrecht stehen, kontrolliert zurück.'],cues:['Hüfte nach hinten, nicht nach unten','Rücken bleibt neutral','Oben den Po fest anspannen'],err:['Runder Rücken','Zu viel Kniebeuge'],t8:'Langsam ablassen oder direkt die einbeinige Variante nehmen.',v:'9eVB3V3YFcg'},
+{id:'sldl',n:'Einbeiniges Kreuzheben',cat:'Hüfte',lvl:'Mittel',side:'Seite',m:'Po, hintere Oberschenkel, Fuß, Gleichgewicht',d:'Trainiert Hüftstabilität und Balance, eine Seite nach der anderen.',how:['Kettlebell in der Hand gegenüber dem Standbein.','Standknie leicht gebeugt, das freie Bein streckt sich nach hinten.','Oberkörper und Bein bewegen sich wie eine Wippe, bis der Rücken fast waagerecht ist.','Über den Po des Standbeins aufrichten, zur Halbzeit Seite wechseln.'],cues:['Hüfte bleibt gerade, nicht aufdrehen','Langsam und kontrolliert','Fuß fest in den Boden drücken'],err:['Hüfte dreht auf','Rücken rundet sich'],t8:'Mit 8 kg genau richtig, die Balance ist die eigentliche Aufgabe.',v:'ndK5rLa4S70'},
+{id:'lunge',n:'Ausfallschritt rückwärts',cat:'Beine',lvl:'Einsteiger',m:'Oberschenkel, Po, Rumpf, Gleichgewicht',d:'Schritt nach hinten mit der Kettlebell vor der Brust, schonender für die Knie als nach vorn.',how:['Kettlebell im Goblet-Griff vor der Brust.','Großer Schritt nach hinten, das hintere Knie senkt sich Richtung Boden.','Vorderes Knie über dem Fuß, Oberkörper aufrecht.','Über die vordere Ferse zurück in den Stand, Beine abwechseln.'],cues:['Oberkörper aufrecht','Vorderes Knie stabil über dem Fuß','Hinteres Knie leise absetzen'],err:['Zu kurzer Schritt','Knie knickt nach innen'],t8:'Tempo verlangsamen oder unten eine Sekunde pausieren.',v:'gWN9epxFqX8'},
+{id:'clean',n:'Clean einarmig',cat:'Ganzkörper',lvl:'Mittel',side:'Seite',m:'Hüfte, Po, Rücken, Schulter',d:'Die Kettlebell aus dem Schwung weich in die Rack-Position vor der Schulter bringen.',how:['Start wie beim einarmigen Swing.','Beim Hochkommen den Ellbogen nah am Körper führen, die Kugel bleibt nah.','Hand um die Kugel herumführen, sodass sie sanft auf dem Unterarm landet.','Zurück zwischen die Beine fallen lassen, zur Halbzeit Seite wechseln.'],cues:['Ellbogen nah am Körper','Lockerer Griff, die Hand dreht hinein','Rack: Unterarm senkrecht, Handgelenk gerade'],err:['Kugel schlägt auf den Unterarm','Mit dem Arm hochziehen'],t8:'Ideal, um die Technik sauber zu lernen.',v:'cxbBVUW8YQk'},
+{id:'press',n:'Schulterdrücken einarmig',cat:'Oberkörper',lvl:'Einsteiger',side:'Seite',m:'Schultern, Trizeps, Rumpf',d:'Kettlebell aus der Rack-Position kontrolliert über den Kopf drücken.',how:['Kettlebell in der Rack-Position, Unterarm senkrecht.','Po und Bauch fest, als würdest du gleich einen Stoß abfangen.','Gerade nach oben drücken, bis der Arm gestreckt neben dem Ohr ist.','Langsam zurück in den Rack, zur Halbzeit Seite wechseln.'],cues:['Ganzer Körper fest','Handgelenk gerade','Oben Bizeps neben dem Ohr'],err:['Hohlkreuz beim Drücken','Ellbogen zeigt beim Start weit nach außen'],t8:'Gutes Arbeitsgewicht: oben eine Sekunde halten.',v:'nmpSsotPH_0'},
+{id:'cleanpress',n:'Clean & Press',cat:'Ganzkörper',lvl:'Mittel',side:'Seite',m:'Ganzkörper, Schultern, Rumpf',d:'Clean und Schulterdrücken kombiniert, ein Klassiker für Minutenrunden.',how:['Clean in die Rack-Position.','Kurz Spannung aufbauen.','Über den Kopf drücken und kontrolliert zurück in den Rack.','Zurück in den Schwung, zur Halbzeit Seite wechseln.'],cues:['Clean weich abfangen','Vor dem Drücken kurz stabil stehen','Ruhig atmen im Rack'],err:['Vom Clean direkt ins Drücken hetzen','Hohlkreuz'],t8:'Mit 8 kg perfekt für eine ganze Minute.',v:'tsJsgzcqBJU'},
+{id:'row',n:'Rudern vorgebeugt',cat:'Oberkörper',lvl:'Einsteiger',side:'Seite',m:'Oberer Rücken, Latissimus, Bizeps',d:'Zieht die Schultern zurück, ein gutes Gegengewicht zu viel Sitzen.',how:['Schrittstellung, freie Hand auf dem vorderen Oberschenkel abstützen.','Rücken lang, die Kettlebell hängt unter der Schulter.','Ellbogen nah am Körper Richtung Hüfte ziehen.','Kontrolliert ablassen, zur Halbzeit Seite wechseln.'],cues:['Ellbogen zur Hosentasche','Zuerst das Schulterblatt nach hinten','Oberkörper dreht nicht auf'],err:['Schwung aus dem Oberkörper','Schulter zieht zum Ohr'],t8:'Oben zwei Sekunden halten.',v:'l5qelXL5nfs'},
+{id:'floorpress',n:'Floor Press einarmig',cat:'Oberkörper',lvl:'Einsteiger',side:'Seite',m:'Brust, Trizeps, Schulter',d:'Drücken im Liegen auf dem Boden. Der kurze Weg schont die Schulter.',how:['Auf dem Rücken liegen, Knie angewinkelt.','Kettlebell mit beiden Händen auf die Brust holen, dann mit einer Hand halten.','Senkrecht nach oben drücken, bis der Arm gestreckt ist.','Oberarm sanft am Boden absetzen, zur Halbzeit Seite wechseln.'],cues:['Handgelenk gerade','Schulter in den Boden drücken','Langsam absenken'],err:['Ellbogen knallt auf den Boden','Hohlkreuz'],t8:'Langsames Tempo oder unten kurz pausieren.',v:'P_ijh09h23s'},
+{id:'halo',n:'Halo',cat:'Mobilität',lvl:'Einsteiger',side:'Richtung',m:'Schultern, oberer Rücken, Rumpf',d:'Kettlebell eng um den Kopf kreisen lassen, das mobilisiert die Schultern.',how:['Kettlebell kopfüber an den Hörnern vor der Brust halten.','Eng um den Kopf führen, hinten auf Höhe des Nackens.','Zurück nach vorn, zur Halbzeit die Richtung wechseln.'],cues:['Kopf bleibt ruhig','Bauch fest, kein Hohlkreuz','Eng am Kopf und langsam'],err:['Kopf weicht aus','Rippen schieben nach vorn'],t8:'Für Halos ist 8 kg genau richtig.',v:'LEjVh4scVy4'},
+{id:'tgu',n:'Turkish Get-up',cat:'Core',lvl:'Fortgeschritten',side:'Seite',m:'Ganzkörper, Schulterstabilität, Rumpf',d:'Langsam vom Liegen in den Stand und zurück, die Kettlebell immer senkrecht über dir.',how:['Rückenlage, Kettlebell mit gestrecktem Arm über der Schulter, Bein derselben Seite aufgestellt.','Auf den Ellbogen, dann auf die Hand hochrollen.','Hüfte heben, das hintere Bein durchfädeln und ins Knien kommen.','Aufstehen, dann alles rückwärts. Zur Halbzeit Seite wechseln.'],cues:['Blick zur Kettlebell','Arm bleibt senkrecht und gestreckt','Qualität vor Tempo'],err:['Arm kippt aus der Senkrechten','Hetzen'],t8:'Erst ohne Gewicht lernen, dann mit 8 kg.',v:'ZutpEZ2B7Uc'},
+{id:'windmill',n:'Windmill',cat:'Mobilität',lvl:'Fortgeschritten',side:'Seite',m:'Seitlicher Rumpf, Hüfte, Schulterstabilität',d:'Seitliche Hüftbeuge mit Gewicht über dem Kopf, für bewegliche Hüften und einen starken Rumpf.',how:['Kettlebell über Kopf, Arm gestreckt, Füße etwa 45 Grad von dieser Seite weggedreht.','Hüfte zur Kettlebell-Seite schieben, Blick zur Kugel.','Mit der freien Hand am vorderen Bein entlang Richtung Boden gleiten.','Über die Hüfte aufrichten, zur Halbzeit Seite wechseln.'],cues:['Arm oben senkrecht','Hüfte schiebt zur Seite','Nur so tief, wie der Rücken lang bleibt'],err:['Arm kippt','Rücken rundet sich'],t8:'Erst ohne Gewicht üben, dann mit 8 kg.',v:'1N1Qs9FO4GU'},
+{id:'twist',n:'Russian Twist',cat:'Core',lvl:'Einsteiger',m:'Schräge Bauchmuskeln, Rumpf',d:'Rumpfdrehung im Sitzen mit der Kettlebell vor dem Bauch.',how:['Sitzen, Knie gebeugt, Oberkörper leicht zurückgelehnt, Rücken lang.','Kettlebell an den Hörnern vor dem Bauch.','Oberkörper zur Seite drehen und die Kugel neben die Hüfte führen.','Zur anderen Seite. Füße am Boden ist leichter, Füße in der Luft schwerer.'],cues:['Brust bleibt offen','Aus dem Oberkörper drehen, nicht nur mit den Armen','Ruhig atmen'],err:['Runder Rücken','Nur die Arme bewegen'],t8:'Füße anheben für mehr Spannung.',v:'PkGPokybYaU'},
+{id:'world',n:'Around the World',cat:'Core',lvl:'Einsteiger',side:'Richtung',m:'Rumpf, Schultern, Griff',d:'Die Kettlebell um die Hüfte reichen, der Rumpf bleibt dabei ruhig.',how:['Aufrecht stehen, Kettlebell vor der Hüfte.','Hinter dem Rücken von einer Hand in die andere übergeben.','Hüfte und Oberkörper bleiben ruhig.','Zur Halbzeit die Richtung wechseln.'],cues:['Hüfte bleibt still','Bauch und Po fest','Saubere Übergabe'],err:['Hüfte schwingt mit','Hektische Übergabe'],t8:'Für mehr Anspannung schneller werden oder auf einem Bein stehen.',v:'N4mMVG8S5Kg'},
+{id:'thruster',n:'Goblet Thruster',cat:'Ganzkörper',lvl:'Mittel',m:'Beine, Po, Schultern',d:'Goblet Squat und Drücken über Kopf in einer fließenden Bewegung.',how:['Kettlebell an den Hörnern vor der Brust.','Tief in die Kniebeuge.','Kraftvoll hochdrücken und den Schwung nutzen, um die Kettlebell über Kopf zu drücken.','Zurück vor die Brust und direkt in die nächste Kniebeuge.'],cues:['Schwung kommt aus den Beinen','Oben Arme gestreckt, Bauch fest','Gleichmäßiger Rhythmus'],err:['Hohlkreuz über Kopf','Nur halbe Kniebeugen'],t8:'Gut für viele Wiederholungen am Stück.',v:'KYmAsdjO0XI'},
+{id:'snatch',n:'Snatch',cat:'Ganzkörper',lvl:'Fortgeschritten',side:'Seite',m:'Ganzkörper, Hüfte, Schulter, Ausdauer',d:'Aus dem Schwung in einer Bewegung über Kopf, die Königsdisziplin.',how:['Start als einarmiger Swing.','Hüfte explosiv strecken, Ellbogen hoch, Kugel nah am Körper.','Oben die Hand um die Kugel einfädeln, Arm gestreckt über Kopf.','Kontrolliert zurück in den Schwung, zur Halbzeit Seite wechseln.'],cues:['Die Hüfte macht die Arbeit','Kugel nah führen','Oben kurz fixieren'],err:['Kugel schlägt auf den Unterarm','Mit dem Arm ziehen statt mit der Hüfte'],t8:'Erst lernen, wenn Swing und Clean sitzen.',v:'JAeOdQkqDWw'},
+{id:'carry',n:'Suitcase Carry',cat:'Core',lvl:'Einsteiger',side:'Seite',m:'Seitlicher Rumpf, Griff, Schultern',d:'Eine Kettlebell einseitig tragen, der Rumpf hält dich gerade.',how:['Kettlebell wie einen Koffer in eine Hand nehmen.','Aufrecht stehen, Schultern gerade, Bauch fest.','Ruhig gehen, in Bahnen oder auf der Stelle.','Zur Halbzeit die Hand wechseln.'],cues:['Nicht zur Seite kippen','Schulter weg vom Ohr','Ruhige Schritte'],err:['Seitlich abknicken','Schulter hängt'],t8:'Langsam gehen und bei jedem Schritt kurz auf einem Bein stehen.',v:'cF_CrM2eC4U'}
+];
+const AREAS=['Alle','Ganzkörper','Hüfte','Beine','Oberkörper','Core','Mobilität'];
+const catOf=n=>CAT.find(c=>c.n===String(n||'').trim());
+let area='Alle';
+
+function plan(){
+  const g=[];
+  if(S.prep>0)g.push({t:'prep',d:S.prep,set:1,ex:1});
+  for(let s=1;s<=S.sets;s++)for(let e=1;e<=S.ex;e++){
+    g.push({t:'work',d:S.work,set:s,ex:e});
+    if(s===S.sets&&e===S.ex)continue;
+    const ns=e===S.ex?s+1:s,ne=e===S.ex?1:e+1;
+    if(e===S.ex&&S.rest>0)g.push({t:'rest',d:S.rest,set:ns,ex:ne});
+    else if(S.sw>0)g.push({t:'switch',d:S.sw,set:ns,ex:ne});
+  }
+  return g;
+}
+
+/* kettlebell */
+const PH={work:['var(--work)','#17181a','Training'],switch:['var(--sw)','#fff','Wechsel'],prep:['var(--prep)','#fff','Bereit machen'],rest:['var(--prep)','#fff','Satzpause'],idle:['var(--work)','#17181a','Gesamtdauer'],done:['var(--work)','#17181a','Geschafft']};
+function bell(p,big,unit,ph){
+  const [c,on,label]=PH[ph],st=document.body.style;
+  st.setProperty('--ph',c);st.setProperty('--on',on);
+  const y=66+(1-clamp(p,0,1))*174;
+  for(const r of [$('fill'),$('fcr')]){r.setAttribute('y',y.toFixed(2));r.setAttribute('height',(242-y).toFixed(2))}
+  const fs=big.length<=2?92:big.length<=4?72:62;
+  for(const t of [$('t1'),$('t2')]){if(t.textContent!==big)t.textContent=big;t.style.fontSize=fs+'px'}
+  for(const t of [$('u1'),$('u2')])if(t.textContent!==unit)t.textContent=unit;
+  $('phase').textContent=label;
+}
+
+/* setup */
+function renderNames(){
+  norm();
+  $('names').innerHTML=Array.from({length:S.ex},(_,i)=>`<input id="n${i}" aria-label="Name von Übung ${i+1}" placeholder="Übung ${i+1}" maxlength="40" autocomplete="off">`).join('');
+  for(let i=0;i<S.ex;i++)$('n'+i).value=S.names[i]||'';
+}
+function renderSetup(){
+  $('exv').textContent=S.ex;$('setv').textContent=S.sets;
+  const g=plan(),T=g.reduce((a,s)=>a+s.d,0);
+  const nsw=g.filter(s=>s.t==='switch').length,nr=g.filter(s=>s.t==='rest').length;
+  bell(1,fmt(T),'Minuten gesamt','idle');$('pos').textContent='';
+  const x=[];
+  if(nsw)x.push(`${nsw} Wechsel à ${S.sw} s`);
+  if(nr)x.push(`${nr} Satzpausen à ${S.rest} s`);
+  if(S.prep)x.push(`${S.prep} s Vorlauf`);
+  $('cap').textContent=`${S.ex} Übungen × ${S.sets} Sätze = ${S.ex*S.sets} Runden à ${S.work} s.`+(x.length?` Dazu ${x.join(', ')}.`:'');
+  const u=used().filter(Boolean),fr=S.ex-u.length;
+  $('pickTxt').textContent=!u.length?`Noch keine gewählt, ${S.ex} Plätze frei`:u.join(', ')+(fr?` und ${fr} ${fr===1?'freier Platz':'freie Plätze'}`:'');
+}
+const LIM={work:[10,600],sw:[0,60],prep:[0,60],rest:[0,300]};
+for(const k in LIM){
+  const el=$(k);el.value=S[k];
+  el.addEventListener('change',()=>{S[k]=clamp(parseInt(el.value,10)||0,...LIM[k]);el.value=S[k];renderSetup();save()});
+}
+document.querySelectorAll('.ctr button').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.k;S[k]=clamp(S[k]+(+b.dataset.d),1,k==='ex'?20:10);
+  if(k==='ex')renderNames();renderSetup();save();
+}));
+$('names').addEventListener('input',e=>{const i=+e.target.id.slice(1);S.names[i]=e.target.value;save()});
+$('names').addEventListener('change',renderSetup);
+for(const k of ['speak','beep','duck']){$(k).checked=S[k];$(k).addEventListener('change',e=>{S[k]=e.target.checked;save();status();if(!S.duck)duckOff()})}
+
+/* catalogue view */
+function chips(){
+  const u=used(),taken=u.filter(Boolean).length;
+  $('slotN').textContent=`${taken} von ${S.ex}`;
+  $('chips').innerHTML=u.map((x,i)=>x?`<span class="slot"><span>${esc(x)}</span><button data-rm="${i}" aria-label="${esc(x)} entfernen">×</button></span>`:`<span class="slot free">Platz ${i+1} frei</span>`).join('');
+  $('addSlot').hidden=S.ex>=20;
+}
+function btns(){
+  const u=used(),full=!u.includes('');
+  document.querySelectorAll('[data-add]').forEach(b=>{
+    const c=CAT.find(x=>x.id===b.dataset.add),inn=u.includes(c.n);
+    b.classList.toggle('in',inn);b.textContent=inn?'Im Zirkel':full?'Kein Platz frei':'Hinzufügen';
+    b.disabled=!inn&&full;b.setAttribute('aria-pressed',inn);
+  });
+}
+const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+function list(){
+  $('filt').innerHTML=AREAS.map(a=>`<button data-area="${a}" aria-pressed="${a===area}">${a}</button>`).join('');
+  $('list').innerHTML=CAT.filter(c=>area==='Alle'||c.cat===area).map(c=>`<article class="card">
+<div class="ch"><div><h3>${c.n}</h3><p class="tags"><span>${c.cat}</span><span>${c.lvl}</span>${c.side?`<span>${c.side}nwechsel zur Halbzeit</span>`:''}</p></div><button class="add" data-add="${c.id}">Hinzufügen</button></div>
+<p class="d">${c.d}</p>
+<details><summary>Anleitung und Video</summary>
+<p class="mu"><b>Trainiert:</b> ${c.m}</p>
+<ol>${c.how.map(h=>`<li>${h}</li>`).join('')}</ol>
+<p class="h4">Darauf achten</p><ul>${c.cues.map(h=>`<li>${h}</li>`).join('')}</ul>
+<p class="h4">Typische Fehler</p><ul>${c.err.map(h=>`<li>${h}</li>`).join('')}</ul>
+<p class="t8"><b>Mit 8 kg:</b> ${c.t8}</p>
+<div class="vid" data-v="${c.v}"><button class="play" data-play>${PLAY}Video laden</button></div>
+<a class="yt" href="https://www.youtube.com/watch?v=${c.v}" target="_blank" rel="noopener">Auf YouTube öffnen</a>
+</details></article>`).join('');
+  btns();
+}
+function syncCat(){save();chips();btns();renderNames();renderSetup()}
+function openCat(){$('main').hidden=true;$('cat').hidden=false;$('sub').hidden=true;chips();list();window.scrollTo(0,0)}
+function closeCat(){$('cat').hidden=true;$('main').hidden=false;$('sub').hidden=false;document.querySelectorAll('.vid iframe').forEach(f=>f.remove());renderNames();renderSetup();window.scrollTo(0,0)}
+$('openCat').addEventListener('click',openCat);
+$('closeCat').addEventListener('click',closeCat);
+$('addSlot').addEventListener('click',()=>{S.ex=Math.min(20,S.ex+1);norm();syncCat()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){S.names[+b.dataset.rm]='';syncCat()}});
+$('filt').addEventListener('click',e=>{const b=e.target.closest('[data-area]');if(b){area=b.dataset.area;list()}});
+$('list').addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]');
+  if(a){
+    const c=CAT.find(x=>x.id===a.dataset.add),u=used(),i=u.indexOf(c.n);
+    if(i>=0)S.names[i]='';else{const j=u.indexOf('');if(j<0)return;S.names[j]=c.n}
+    syncCat();return;
+  }
+  const p=e.target.closest('[data-play]');
+  if(p){const box=p.closest('.vid'),id=box.dataset.v;box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="Video zur Übung" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`}
+});
+document.addEventListener('securitypolicyviolation',e=>{
+  if(!/youtube/i.test(e.blockedURI||''))return;
+  document.querySelectorAll('.vid iframe').forEach(f=>{f.parentElement.innerHTML='<p class="vno">In dieser Ansicht lässt sich das Video nicht einbetten. Öffne es über den Link darunter.</p>'});
+});
+
+/* voices: the Claude voice of the page first, the device's own voice as fallback */
+const HAS=('speechSynthesis' in window);
+const MALE=/markus|yannick|martin|viktor|eddy|reed|rocko|grandpa|stefan|conrad|killian|florian|ralf|kasper|christoph|bernd|klaus|jonas|thorsten|\bhans\b|\bmale\b|männlich/i;
+let dv=[],T=null,tv=[],tOff=false,tPending=!!(window.claude&&window.claude.use),snd={drawn:false,on:true},sndKnown=false;
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function engine(){
+  const c=!!T&&!tOff,d=HAS&&dv.length>0;
+  if(S.voice.startsWith('device:')&&d)return 'device';
+  if(c)return 'claude';
+  if(d)return 'device';
+  return 'none';
+}
+const cvoice=()=>S.voice.startsWith('claude:')&&tv.includes(S.voice.slice(7))?S.voice.slice(7):tv[0];
+const dvoice=()=>dv.find(v=>'device:'+v.voiceURI===S.voice)||dv[0];
+function status(){
+  const e=engine(),off=e==='claude'&&snd.drawn&&!snd.on;
+  $('sndhint').hidden=!(S.speak&&off);
+  let a,b;
+  if(!S.speak){a='Sprachansagen sind aus.';b='Die Ansagen erscheinen nur als Text.'}
+  else if(e==='claude'){a=`Coach-Stimme: Claude (${up(cvoice())})`;b=off?'Tippe oben rechts auf den Lautsprecher, dann hörst du den Coach.':'Claude-Stimme aktiv. Mit „Testen“ hörst du sie Probe.'}
+  else if(e==='device'){const d=dvoice();a=`Coach-Stimme: ${d.name}`;b=MALE.test(d.name)?'Männliche Gerätestimme aktiv.':'Keine männliche Stimme erkannt. Wähl eine andere aus oder lade in den Systemeinstellungen eine männliche deutsche Stimme nach.'}
+  else if(tPending){a='Coach-Stimme wird geladen …';b=a}
+  else{a='In dieser Ansicht gibt es keine Sprachausgabe. Signaltöne und Ansagen als Text laufen trotzdem.';b=tOff?'Vorlesen ist für diese Seite ausgeschaltet. Du kannst es im Menü „Berechtigungen“ der Seite wieder einschalten.':'Öffne die Seite im Browser, zum Beispiel in Chrome, dann spricht der Coach.'}
+  $('vstat').textContent=a;$('vhint').textContent=b;
+}
+function buildSel(){
+  const sel=$('voice');sel.textContent='';
+  if(T&&!tOff&&tv.length){const g=document.createElement('optgroup');g.label='Claude-Stimmen';for(const n of tv)g.append(new Option(up(n),'claude:'+n));sel.append(g)}
+  if(HAS&&dv.length){const g=document.createElement('optgroup');g.label='Stimmen dieses Geräts';for(const v of dv)g.append(new Option(v.name+(MALE.test(v.name)?' (männlich)':''),'device:'+v.voiceURI));sel.append(g)}
+  sel.disabled=!sel.options.length;
+  if(!sel.options.length)sel.append(new Option('Keine Stimme verfügbar',''));
+  else{const e=engine();sel.value=e==='claude'?'claude:'+cvoice():e==='device'?'device:'+dvoice().voiceURI:sel.options[0].value}
+  status();
+}
+function loadDevice(){
+  if(!HAS)return;
+  try{
+    const sc=v=>(MALE.test(v.name)?10:0)+(/natural|premium|enhanced|erweitert|neural|online/i.test(v.name)?3:0)+(/de[-_]DE/i.test(v.lang)?1:0);
+    dv=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang)).sort((a,b)=>sc(b)-sc(a)||a.name.localeCompare(b.name));
+  }catch(e){dv=[]}
+  buildSel();
+}
+if(HAS){loadDevice();try{speechSynthesis.addEventListener('voiceschanged',loadDevice)}catch(e){}setTimeout(loadDevice,900)}
+if(tPending){
+  Promise.resolve().then(()=>window.claude.use('tts')).then(async t=>{
+    tPending=false;
+    if(!t){buildSel();return}
+    T=t;
+    try{tv=await T.voices()}catch(e){}
+    if(!Array.isArray(tv)||!tv.length)tv=['buttery','airy','glassy','rounded'];
+    try{T.onState(({state,reason})=>{
+      if(state==='starting'||state==='speaking')duckOn();else duckOff();
+      if(state==='idle'&&reason==='not_granted'){tOff=true;buildSel()}
+    })}catch(e){}
+    try{T.onSound&&T.onSound(e=>{sndKnown=true;snd={drawn:!!e.drawn,on:!!e.on};status()})}catch(e){}
+    const slot=$('snd');slot.hidden=false;
+    try{
+      const d=T.soundButton?await T.soundButton(slot,{tone:isDark()?'dark':'light'}):false;
+      snd.drawn=!!d;if(d&&!sndKnown)snd.on=false;if(!d)slot.hidden=true;
+    }catch(e){slot.hidden=true}
+    buildSel();
+  }).catch(()=>{tPending=false;buildSel()});
+}else status();
+setTimeout(()=>{if(tPending){tPending=false;status()}},11000);
+$('voice').addEventListener('change',e=>{S.voice=e.target.value;save();status()});
+
+/* ducking: a short, silent clip asks the phone to turn other apps down while the coach speaks.
+   iPhone Safari already lowers music for its own speech, and a clip there would pause the music, so it is skipped. */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let dk=null,dkOn=false,dkT=0,dkMax=0;
+function clip(){
+  const n=36000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+  for(let i=0;i<n;i++)v.setUint8(44+i,128);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+}
+function duckPrime(){
+  if(IOS||dk)return;
+  try{dk=new Audio(clip());dk.preload='auto';dk.addEventListener('ended',()=>{if(dkOn)dk.play().catch(()=>{})})}catch(e){dk=null}
+}
+function duckOn(){
+  if(IOS||!S.duck||!dk)return;
+  clearTimeout(dkT);clearTimeout(dkMax);dkOn=true;
+  if(dk.paused){try{dk.currentTime=0}catch(e){}dk.play().catch(()=>{})}
+  dkMax=setTimeout(duckOff,9000);
+}
+function duckOff(){
+  dkOn=false;clearTimeout(dkT);clearTimeout(dkMax);
+  if(dk)dkT=setTimeout(()=>{if(!dkOn)try{dk.pause()}catch(e){}},350);
+}
+
+const keep=[];
+function wsay(t,now){
+  if(!HAS||!dv.length)return;
+  try{
+    const ss=speechSynthesis;
+    const go=()=>{
+      const u=new SpeechSynthesisUtterance(t),v=dvoice();
+      u.lang=v.lang;u.voice=v;u.rate=1.07;u.pitch=MALE.test(v.name)?1:.88;
+      u.onstart=duckOn;u.onend=u.onerror=()=>setTimeout(()=>{if(!ss.speaking&&!ss.pending)duckOff()},60);
+      keep.push(u);if(keep.length>8)keep.shift();ss.resume();ss.speak(u);
+    };
+    duckOn();
+    if(now&&(ss.speaking||ss.pending)){ss.cancel();setTimeout(go,80)}else go();
+  }catch(e){}
+}
+function say(t,now){
+  $('sayt').textContent=t;
+  if(!S.speak)return;
+  const e=engine();
+  if(e==='device'){wsay(t,now);return}
+  if(e!=='claude'||(snd.drawn&&!snd.on))return;
+  const o={language:'de',voice:cvoice(),rate:1.1};
+  let p;
+  duckOn();
+  try{p=(now||!T.active())?T.speak(t,o):T.add(t,o)}catch(err){p=Promise.reject(err)}
+  Promise.resolve(p).then(()=>{try{if(!T.active())duckOff()}catch(e){duckOff()}},err=>{
+    const c=err&&err.code;
+    if(c==='not_granted'){tOff=true;buildSel();duckOff()}
+    else if(c==='rate_limited'||c==='unavailable'||c==='upstream_error')wsay(t,now);
+    else duckOff();
+  });
+}
+function hush(){
+  try{if(T&&T.active())T.stop().catch(()=>{})}catch(e){}
+  if(HAS)try{speechSynthesis.cancel()}catch(e){}
+  duckOff();
+}
+
+/* sound */
+let ac=null;
+function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tone(f,d,w=0,vol=.25){
+  if(!S.beep||!ac)return;
+  try{const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}
+}
+const tick3=()=>tone(880,.13);
+const goTone=()=>tone(1320,.5,0,.3);
+const endTone=()=>{tone(620,.18);tone(620,.2,.22)};
+const fanfare=()=>[784,988,1175,1568].forEach((f,i)=>tone(f,i===3?.8:.16,i*.17,.28));
+$('test').addEventListener('click',()=>{unlock();duckPrime();tick3();say("Hey, ich bin dein Coach! Bereit? Dann los geht's!",true);status()});
+
+/* wake lock */
+let wl=null;
+async function lock(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+function release(){try{wl&&wl.release()}catch(e){}wl=null}
+
+/* run: a clock cursor for picture and tones, a voice cursor a little ahead so speech lands on time */
+let R=null,raf=0,iv=0;
+const segStart=i=>i?R.ends[i-1]:0;
+const nextWork=i=>R.segs.find((g,k)=>k>i&&g.t==='work')||null;
+function start(){
+  unlock();duckPrime();
+  const segs=plan();let a=0;
+  R={segs,ends:segs.map(s=>a+=s.d),T:0,i:-1,vi:-1,el:0,last:performance.now(),run:true,fired:new Set(),vf:new Set(),said:false};
+  R.T=a;
+  document.body.classList.add('running');document.body.classList.remove('paused');
+  $('setup').hidden=true;$('run').hidden=false;$('stop').hidden=false;$('sub').hidden=true;$('cap').hidden=true;
+  $('done').hidden=true;$('ctl').hidden=false;$('sayt').textContent='';setPP();
+  $('rows').innerHTML=Array.from({length:S.sets},(_,s)=>`<div class="row"><span>Satz ${s+1}</span><div class="cells">${Array.from({length:S.ex},(_,e)=>`<i id="c${s+1}-${e+1}"></i>`).join('')}</div></div>`).join('');
+  enter(0);step();lock();
+  cancelAnimationFrame(raf);clearInterval(iv);loop();iv=setInterval(step,200);
+}
+function loop(){step();if(R&&R.i<R.segs.length)raf=requestAnimationFrame(loop)}
+function enter(i){
+  R.i=i;R.fired=new Set();
+  if(i>=R.segs.length){finish();return}
+  const s=R.segs[i];
+  if(s.t==='work')goTone();else if(s.t==='switch'||s.t==='rest')endTone();
+  texts();
+}
+function vstart(s,i){
+  const runEnd=S.work===60?'Minute beendet!':'Runde beendet!';
+  if(s.t==='prep')say(`Mach dich bereit! Satz eins, erste Übung: ${nm(1)}.`,true);
+  else if(s.t==='work'){
+    const first=!R.segs.slice(0,i).some(x=>x.t==='work');
+    say(first?(S.prep>0?"Los geht's! Volle Konzentration!":`Los geht's mit ${nm(1)}!`):s.ex===1?`Satz ${s.set}, los geht's!`:pick(GO),true);
+  }
+  else if(s.t==='switch')say(s.ex===1?`Satz ${s.set-1} geschafft! Weiter mit ${nm(1)}.`:`${runEnd} Vorbereiten!`,true);
+  else if(s.t==='rest')say(`Satz ${s.set-1} geschafft! ${s.d} Sekunden Pause. Durchatmen!`,true);
+}
+function vcue(k,at,rem,fn){if(R.vf.has(k)||rem>at)return;R.vf.add(k);if(rem>at-1.5)fn()}
+function vcues(s,rem){
+  if(s.t==='work'){
+    const nx=nextWork(R.vi),last=!nx,endSet=!last&&nx.set!==s.set,c=catOf(nm(s.ex));
+    if(s.d>=40)vcue('h',Math.round(s.d/2),rem,()=>say(c&&c.side?`Halbzeit! ${c.side} wechseln!`:pick(HALF)));
+    if(s.d>=30&&last)vcue('q',15,rem,()=>say('Letzte fünfzehn Sekunden! Jetzt alles raushauen!'));
+    if(s.d>=10)vcue('f',5,rem,()=>say(last?'Fünf Sekunden! Endspurt!':endSet?'Fünf Sekunden bis zum Satzende!':`In fünf Sekunden ist Wechsel! Nächste Übung: ${nm(nx.ex)}.`));
+  }
+  if(s.t==='rest'&&s.d>=12)vcue('r',7,rem,()=>say(`Gleich geht's weiter mit ${nm(1)}. Mach dich bereit!`));
+}
+function sayDone(){if(R.said)return;R.said=true;say('Geschafft! Training beendet. Starke Leistung, richtig gut gemacht!',true)}
+function cue(k,at,rem,fn){if(R.fired.has(k)||rem>at)return;R.fired.add(k);if(rem>at-1.2)fn()}
+function texts(){
+  const s=R.segs[R.i],c=catOf(nm(s.ex));
+  $('pos').innerHTML=`<span>Satz <b>${s.set}</b>/${S.sets}</span> <span>Übung <b>${s.ex}</b>/${S.ex}</span>`;
+  $('now').textContent=nm(s.ex);
+  $('tip').textContent=c?c.cues[0]+(c.side?`, zur Halbzeit ${c.side} wechseln`:''):'';
+  const n=$('next');n.textContent='';
+  if(s.t==='work'){
+    const nx=nextWork(R.i);
+    if(!nx)n.textContent='Letzte Runde. Alles raus!';
+    else{n.append(nx.set!==s.set?`Danach Satz ${nx.set} mit `:'Als Nächstes: ');const b=document.createElement('b');b.textContent=nm(nx.ex);n.append(b)}
+  }else n.textContent=s.t==='prep'?'Kettlebell greifen, gleich geht’s los.':s.t==='rest'?`Satzpause, dann Satz ${s.set}.`:'Umgreifen und bereit machen.';
+  R.segs.forEach((g,k)=>{if(g.t!=='work')return;const el=$(`c${g.set}-${g.ex}`);if(el){el.className=k<R.i?'d':k===R.i?'c':'';el.style.removeProperty('--p')}});
+}
+function step(){
+  if(!R||R.i>=R.segs.length)return;
+  const now=performance.now(),L=R.segs.length;
+  if(R.run)R.el+=(now-R.last)/1000;
+  R.last=now;
+  const ve=R.el+(engine()==='claude'?.8:.15);
+  let k=Math.max(R.vi,0);while(k<L&&ve>=R.ends[k])k++;
+  if(k!==R.vi){R.vi=k;R.vf=new Set();if(k<L)vstart(R.segs[k],k);else sayDone()}
+  if(k<L&&R.run)vcues(R.segs[k],R.ends[k]-ve);
+  let j=R.i;while(j<L&&R.el>=R.ends[j])j++;
+  if(j!==R.i){enter(j);if(R.i>=L)return}
+  const s=R.segs[R.i],rem=R.ends[R.i]-R.el;
+  if(R.run)for(const b of [3,2,1])if(b<s.d)cue('b'+b,b,rem,tick3);
+  bell(rem/s.d,String(Math.max(0,Math.ceil(rem-.001))),'Sekunden',s.t);
+  if(!R.run)$('phase').textContent='Pausiert';
+  if(s.t==='work'){const el=$(`c${s.set}-${s.ex}`);el&&el.style.setProperty('--p',((1-rem/s.d)*100).toFixed(1)+'%')}
+  $('totv').textContent=fmt(R.T-R.el);$('totb').style.width=(R.el/R.T*100).toFixed(2)+'%';
+}
+function finish(){
+  R.i=R.segs.length;R.run=false;R.el=R.T;
+  cancelAnimationFrame(raf);clearInterval(iv);
+  fanfare();sayDone();
+  bell(1,fmt(R.T),'geschafft','done');
+  $('pos').textContent='';$('now').textContent='Training geschafft';$('tip').textContent='';
+  $('next').textContent=`${S.ex*S.sets} Runden in ${S.sets} Sätzen. Stark gemacht!`;
+  document.querySelectorAll('.cells i').forEach(c=>{c.className='d';c.style.removeProperty('--p')});
+  $('totv').textContent='0:00';$('totb').style.width='100%';
+  $('ctl').hidden=true;$('done').hidden=false;$('stop').hidden=true;document.body.classList.remove('paused');
+  release();
+}
+function setPP(){
+  const p=R&&!R.run;
+  $('ppi').innerHTML=p?'<path d="M7 4.5v15l12.5-7.5z"/>':'<path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/>';
+  $('pp').setAttribute('aria-label',p?'Weiter':'Pause');
+  document.body.classList.toggle('paused',!!p);
+}
+function toggle(){
+  if(!R||R.i>=R.segs.length)return;
+  unlock();R.last=performance.now();R.run=!R.run;
+  if(R.run){say("Weiter geht's!",true);lock()}else say('Pause.',true);
+  setPP();step();
+}
+function stopRun(){
+  cancelAnimationFrame(raf);clearInterval(iv);R=null;
+  hush();release();
+  document.body.classList.remove('running','paused');
+  $('setup').hidden=false;$('run').hidden=true;$('stop').hidden=true;$('sub').hidden=false;$('cap').hidden=false;
+  resetStop();renderSetup();
+}
+let stopT=0;
+function resetStop(){clearTimeout(stopT);$('stop').textContent='Beenden';$('stop').classList.remove('warn')}
+$('stop').addEventListener('click',()=>{
+  if($('stop').classList.contains('warn')){stopRun();return}
+  $('stop').textContent='Wirklich beenden?';$('stop').classList.add('warn');stopT=setTimeout(resetStop,3500);
+});
+$('start').addEventListener('click',start);
+$('again').addEventListener('click',start);
+$('edit').addEventListener('click',stopRun);
+$('pp').addEventListener('click',toggle);
+$('skip').addEventListener('click',()=>{if(!R||R.i>=R.segs.length)return;R.el=R.ends[R.i];R.last=performance.now();step()});
+$('back').addEventListener('click',()=>{
+  if(!R||R.i>=R.segs.length)return;
+  const s=R.segs[R.i];let t=R.i;
+  if(!(s.t==='work'&&R.el-segStart(R.i)>3)){t=R.i-1;while(t>0&&R.segs[t].t!=='work')t--;t=Math.max(0,t)}
+  R.el=segStart(t);R.last=performance.now();R.vi=-1;R.said=false;enter(t);step();
+});
+document.addEventListener('keydown',e=>{if(R&&e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();toggle()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&R&&R.run&&R.i<R.segs.length){lock();step()}});
+
+norm();renderNames();renderSetup();
+}
+</script>
+</body>
+</html>
